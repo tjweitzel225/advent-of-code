@@ -25,7 +25,7 @@ fn add_invalid_ids(input: &str, invalidator: impl Fn(&[u8]) -> bool) -> u64 {
     let mut buf = [0u8; 20]; // u64 has max of 20 decimal digits
     let mut cur = Cursor::new(&mut buf[..]);
     let mut check_invalid = |id| {
-        write!(cur, "{id}").expect("Buffer has space for 20 decimal digits, the max u64.");
+        write!(cur, "{id}").expect("Buffer has space for the max u64.");
         let len = cur.position() as usize;
         cur.set_position(0);
         invalidator(&cur.get_ref()[..len])
