@@ -12,10 +12,19 @@ fn main() {
         .into_iter()
         .collect();
     id_counts.sort_unstable_by_key(|&(_, count)| std::cmp::Reverse(count));
-    let answer: u32 = id_counts
+
+    let product_of_top_3: u32 = id_counts
         .iter()
         .map(|(id, _)| id.parse::<u32>().expect("IDs should be valid ints"))
         .take(3)
         .product();
-    println!("Part 1 | {answer}")
+    println!("Part 1 | {product_of_top_3}");
+
+    let product_of_bottom_3: u32 = id_counts
+        .iter()
+        .rev()
+        .map(|(id, _)| id.parse::<u32>().expect("IDs should be valid ints"))
+        .take(3)
+        .product();
+    println!("Part 2 | {product_of_bottom_3}");
 }
