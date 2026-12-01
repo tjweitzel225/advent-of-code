@@ -1,30 +1,66 @@
-use std::collections::HashMap;
+/// As is typical, I'm doing some extra unnecessary stuff to try things out.
+/// Here I'm over-generalizing by implementing several generic helper function.
+/// This is to get practice with
+/// A - the type system (impl Iterator, trait bounds, etc),
+/// B - Decomposing the problem into reusable subcomponents
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashMap},
+    hash::Hash,
+};
 
 const TEXT: &str = include_str!("./input.txt");
 
+fn counts<T: Hash + Eq>(iter: impl IntoIterator<Item = T>) -> HashMap<T, usize> {
+    iter.into_iter().fold(HashMap::new(), |mut map, item| {
+        map.entry(item).and_modify(|count| *count += 1).or_insert(1);
+        map
+    })
+}
+
+fn k_smallest<K: Ord, T: Ord>(
+    k: usize,
+    entries: impl IntoIterator<Item = (K, T)>,
+) -> impl Iterator<Item = T> {
+    let mut heap = BinaryHeap::new();
+    for entry in entries {
+        heap.push(entry);
+        if heap.len() > k {
+            heap.pop();
+        }
+    }
+    heap.into_iter().map(|(_, item)| item)
+}
+
+fn k_least_frequent<T: Ord + Hash>(
+    k: usize,
+    iter: impl IntoIterator<Item = T>,
+) -> impl Iterator<Item = T> {
+    k_smallest(k, counts(iter).into_iter().map(|(item, n)| (n, item)))
+}
+
+fn k_most_frequent<T: Ord + Hash>(
+    k: usize,
+    iter: impl IntoIterator<Item = T>,
+) -> impl Iterator<Item = T> {
+    k_smallest(
+        k,
+        counts(iter).into_iter().map(|(item, n)| (Reverse(n), item)),
+    )
+}
+
+fn parse<'a>(iter: impl Iterator<Item = &'a str>) -> impl Iterator<Item = u32> {
+    iter.map(|ln| {
+        ln.parse::<u32>()
+            .expect("Input IDs should be parseable as ints")
+    })
+}
 fn main() {
-    let mut id_counts: Vec<(&str, u32)> = TEXT
-        .lines()
-        .fold(HashMap::new(), |mut map, ln| {
-            map.entry(ln).and_modify(|count| *count += 1).or_insert(1);
-            map
-        })
-        .into_iter()
-        .collect();
-    id_counts.sort_unstable_by_key(|&(_, count)| std::cmp::Reverse(count));
+    let most_frequent_3 = k_most_frequent(3, TEXT.lines());
+    let part1: u32 = parse(most_frequent_3).product();
+    println!("Part 1 | {part1}");
 
-    let product_of_top_3: u32 = id_counts
-        .iter()
-        .map(|(id, _)| id.parse::<u32>().expect("IDs should be valid ints"))
-        .take(3)
-        .product();
-    println!("Part 1 | {product_of_top_3}");
-
-    let product_of_bottom_3: u32 = id_counts
-        .iter()
-        .rev()
-        .map(|(id, _)| id.parse::<u32>().expect("IDs should be valid ints"))
-        .take(3)
-        .product();
-    println!("Part 2 | {product_of_bottom_3}");
+    let least_frequent_3 = k_least_frequent(3, TEXT.lines());
+    let part2: u32 = parse(least_frequent_3).product();
+    println!("Part 2 | {part2}");
 }
