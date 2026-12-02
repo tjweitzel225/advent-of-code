@@ -1,5 +1,5 @@
 const TEXT: &[u8] = include_bytes!("./input.txt").trim_ascii_end();
-const N: i32 = TEXT.len() as i32;
+const N: i32 = 6;
 
 // Distance table
 //   R O Y G B V
@@ -11,23 +11,36 @@ const N: i32 = TEXT.len() as i32;
 // V 1 2 3 4 5 6
 // Encode this as (second - first - 1) % N + 1
 
-fn main() {
-    let first_trip = &[b'r', TEXT[0]];
-    let trips = std::iter::once(first_trip).chain(TEXT.array_windows());
-    let total = trips.fold(0, |distance, [a, b]| {
-        let flag_idx = |f: &u8| -> i32 {
-            match f {
-                b'r' => 0,
-                b'o' => 1,
-                b'y' => 2,
-                b'g' => 3,
-                b'b' => 4,
-                b'v' => 5,
-                _ => unreachable!(),
-            }
-        };
+fn flag_idx(f: &u8) -> i32 {
+    match f {
+        b'r' => 0,
+        b'o' => 1,
+        b'y' => 2,
+        b'g' => 3,
+        b'b' => 4,
+        b'v' => 5,
+        _ => unreachable!(),
+    }
+}
+
+fn traverse(flags: &[u8]) -> u32 {
+    let first_trip = &[b'r', flags[0]];
+    let trips = std::iter::once(first_trip).chain(flags.array_windows());
+    trips.fold(0, |distance, [a, b]| {
         let d = (flag_idx(b) - flag_idx(a) - 1).rem_euclid(N) + 1;
-        distance + d
-    });
+        distance + d as u32
+    })
+}
+
+fn main() {
+    let total = traverse(TEXT);
     println!("Part 1 | {total}");
+
+    let mut vec = TEXT.to_vec();
+    vec.sort_unstable_by_key(|f| {
+        let score = if *f == b'r' { 6 } else { flag_idx(f) };
+        std::cmp::Reverse(score)
+    });
+    let total = traverse(&vec);
+    println!("Part 2 | {total}")
 }
