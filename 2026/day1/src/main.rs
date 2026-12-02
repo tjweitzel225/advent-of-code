@@ -18,10 +18,7 @@ fn counts<T: Hash + Eq>(iter: impl IntoIterator<Item = T>) -> HashMap<T, usize> 
     })
 }
 
-fn k_smallest<K: Ord, T: Ord>(
-    k: usize,
-    entries: impl IntoIterator<Item = (K, T)>,
-) -> impl Iterator<Item = T> {
+fn k_smallest<T: Ord>(k: usize, entries: impl IntoIterator<Item = T>) -> impl Iterator<Item = T> {
     let mut heap = BinaryHeap::new();
     for entry in entries {
         heap.push(entry);
@@ -29,24 +26,25 @@ fn k_smallest<K: Ord, T: Ord>(
             heap.pop();
         }
     }
-    heap.into_iter().map(|(_, item)| item)
+    heap.into_iter()
 }
 
 fn k_least_frequent<T: Ord + Hash>(
     k: usize,
     iter: impl IntoIterator<Item = T>,
 ) -> impl Iterator<Item = T> {
-    k_smallest(k, counts(iter).into_iter().map(|(item, n)| (n, item)))
+    let counts = counts(iter).into_iter();
+    let flipped = counts.map(|(item, count)| (count, item)); // k_smallest will sort entry 0
+    k_smallest(k, flipped).map(|(_count, item)| item)
 }
 
 fn k_most_frequent<T: Ord + Hash>(
     k: usize,
     iter: impl IntoIterator<Item = T>,
 ) -> impl Iterator<Item = T> {
-    k_smallest(
-        k,
-        counts(iter).into_iter().map(|(item, n)| (Reverse(n), item)),
-    )
+    let counts = counts(iter).into_iter();
+    let flipped = counts.map(|(item, count)| (Reverse(count), item)); // k_smallest will sort entry 0 -- Reverse it to get most frequent
+    k_smallest(k, flipped).map(|(_count, item)| item)
 }
 
 fn parse<'a>(iter: impl Iterator<Item = &'a str>) -> impl Iterator<Item = u32> {
