@@ -35,12 +35,12 @@ fn num_rotated_squares(grid: &[&[u8]]) -> u32 {
         squares
             + hash_coords
                 .iter()
-                .filter(|&&pos| forms_diamond_of_side_s(&grid, pos, c).is_some())
+                .filter(|&&pos| forms_diamond(&grid, pos, c).is_some())
                 .count() as u32
     })
 }
 
-fn forms_diamond_of_side_s(
+fn forms_diamond(
     grid: &[&[u8]],
     (x, y): (usize, usize),
     (dx, dy): (usize, usize), // corner diamond
