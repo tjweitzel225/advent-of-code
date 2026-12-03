@@ -30,12 +30,12 @@ fn num_rotated_squares(grid: &[&[u8]]) -> u32 {
     let (length, width) = (grid.len(), grid[0].len());
     let coords = (0..length).flat_map(|y| (0..width).map(move |x| (x, y)));
     let hash_coords: Vec<_> = coords.filter(|&p| is_hash(grid, p)).collect();
-    let corner_vectors = (1..width).flat_map(|s| (1..=s).map(move |a| (a, s - a)));
-    corner_vectors.fold(0, |squares, c| {
+    let candidate_corner_vectors = (1..width).flat_map(|s| (1..=s).map(move |a| (a, s - a)));
+    candidate_corner_vectors.fold(0, |squares, c| {
         squares
             + hash_coords
                 .iter()
-                .filter(|&&pos| forms_diamond_of_side_s(&grid, pos, c))
+                .filter(|&&pos| forms_diamond_of_side_s(&grid, pos, c).is_some())
                 .count() as u32
     })
 }
@@ -43,19 +43,18 @@ fn num_rotated_squares(grid: &[&[u8]]) -> u32 {
 fn forms_diamond_of_side_s(
     grid: &[&[u8]],
     (x, y): (usize, usize),
-    (dx, dy): (usize, usize),
-) -> bool {
+    (dx, dy): (usize, usize), // corner diamond
+) -> Option<()> {
     let corners = [
         (x, y),
         (x + dx, y + dy),
-        ((x + dx).wrapping_sub(dy), y + dy + dx),
-        (x.wrapping_sub(dy), y + dx),
+        ((x + dx).checked_sub(dy)?, y + dy + dx),
+        (x.checked_sub(dy)?, y + dx),
     ];
-    corners.iter().all(|corner| {
-        grid.get(corner.1)
-            .and_then(|row| row.get(corner.0))
-            .is_some_and(|&c| c == b'#')
-    })
+    corners
+        .iter()
+        .all(|&corner| is_hash(&grid, corner))
+        .then_some(())
 }
 
 fn main() {
