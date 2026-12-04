@@ -7,11 +7,16 @@ fn smallest_period(s: &str) -> usize {
         .find(|&p| {
             // Chop s into p-sized chunks, stack them.
             // Check if each column of p matches the first, ignoring ?s.
-            // E.g. "abca?ca" with p = 3
+            // E.g. "abca?ca" with p = 2
+            // a b
+            // c a
+            // ? c
+            // a
+            // Does not work, but p = 3
             // a b c
             // a ? c
             // a
-            // Matches, so p
+            // Does work.
             (0..p).all(|offset| {
                 let mut column = b[offset..].iter().step_by(p).filter(|&&c| c != b'?');
                 let first = column.next();
