@@ -35,7 +35,7 @@ fn num_rotated_squares(grid: &[&[u8]]) -> u32 {
         squares
             + hash_coords
                 .iter()
-                .filter(|&&pos| forms_diamond(&grid, pos, c).is_some())
+                .filter(|&&pos| forms_diamond(&grid, pos, c))
                 .count() as u32
     })
 }
@@ -44,16 +44,15 @@ fn forms_diamond(
     grid: &[&[u8]],
     (x, y): (usize, usize),
     (dx, dy): (usize, usize), // vector to the clockwise corner
-) -> Option<()> {
+) -> bool {
     let other_corners = [
-        (x + dx, y + dy),
-        ((x + dx).checked_sub(dy)?, y + dy + dx),
-        (x.checked_sub(dy)?, y + dx),
+        (Some(x + dx), y + dy),
+        ((x + dx).checked_sub(dy), y + dy + dx),
+        (x.checked_sub(dy), y + dx),
     ];
     other_corners
         .iter()
-        .all(|&corner| is_hash(&grid, corner))
-        .then_some(())
+        .all(|&(x, y)| x.is_some_and(|x| is_hash(grid, (x, y))))
 }
 
 fn main() {
