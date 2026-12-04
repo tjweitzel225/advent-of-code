@@ -17,10 +17,10 @@ fn smallest_period(s: &str) -> usize {
             // a ? c
             // a
             // Does work.
-            (0..p).all(|offset| {
-                let mut column = b[offset..].iter().step_by(p).filter(|&&c| c != b'?');
-                let first = column.next();
-                column.all(|c| Some(c) == first)
+            (0..p).all(|column| {
+                let mut chars = b[column..].iter().step_by(p).filter(|&&c| c != b'?');
+                let first = chars.next();
+                chars.all(|c| Some(c) == first)
             })
         })
         .unwrap_or(len)
