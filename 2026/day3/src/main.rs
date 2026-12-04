@@ -43,7 +43,7 @@ fn num_rotated_squares(grid: &[&[u8]]) -> u32 {
 fn forms_diamond(
     grid: &[&[u8]],
     (x, y): (usize, usize),
-    (dx, dy): (usize, usize), // corner diamond
+    (dx, dy): (usize, usize), // vector to the clockwise corner
 ) -> Option<()> {
     let other_corners = [
         (x + dx, y + dy),
