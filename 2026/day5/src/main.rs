@@ -11,6 +11,9 @@ fn push(button: &str, display: &str) -> Option<String> {
         }
         b"bksp" => {
             new_display.pop()?;
+            if new_display.is_empty() {
+                new_display.push('0');
+            }
         }
         [x] => {
             if new_display == "0" {
@@ -55,7 +58,7 @@ fn all_reachable(part1: bool) -> u64 {
             }
         }
     }
-    seen.iter().map(|s| s.parse::<u64>().unwrap_or(0)).sum()
+    seen.iter().map(|s| s.parse::<u64>().unwrap()).sum()
 }
 
 fn main() {
