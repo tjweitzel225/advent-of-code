@@ -7,7 +7,7 @@ fn letters_before_step(step: usize) -> usize {
     SEED.len() + step * (step - 1) / 2
 }
 
-/// Closed-form solution (quadratic formula) inverse of letters_before_step
+/// Closed-form inverse (quadratic formula) of letters_before_step
 fn steps_to_reach_idx(i: usize) -> usize {
     (1 + (1 + 8 * (i - SEED.len())).isqrt()) / 2
 }
