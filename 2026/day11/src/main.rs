@@ -58,7 +58,7 @@ impl Instruction {
     }
 }
 
-fn merge_ranges(mut ranges: Vec<Range>) -> Vec<Range> {
+fn merge(mut ranges: Vec<Range>) -> Vec<Range> {
     ranges.retain(|r| r.start <= r.end);
     ranges.sort_unstable_by_key(|r| r.start);
     ranges.dedup_by(|r, prev| {
@@ -86,7 +86,7 @@ fn step_back(ranges: Vec<Range>, inst: &Instruction) -> Vec<Range> {
     let mapped_ranges = ranges
         .iter()
         .map(|range| intersection(&inst.op.preimage(range), &inst.domain));
-    merge_ranges(mapped_ranges.chain(skipped_ranges).collect())
+    merge(mapped_ranges.chain(skipped_ranges).collect())
 }
 
 fn main() {
