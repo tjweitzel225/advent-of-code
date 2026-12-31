@@ -105,8 +105,8 @@ fn a_star(grid: &Grid, initial_coords: &[Coord], shelter_coords: &[Coord]) -> Op
             },
         );
 
-    let mut frontier = BinaryHeap::from([(Reverse(0), initial_coords)]);
-    while let Some((_, robots)) = frontier.pop() {
+    let mut queue = BinaryHeap::from([(Reverse(0), initial_coords)]);
+    while let Some((_, robots)) = queue.pop() {
         if *robots == shelter_coords {
             return Some(cost_so_far[&robots]);
         }
@@ -123,7 +123,7 @@ fn a_star(grid: &Grid, initial_coords: &[Coord], shelter_coords: &[Coord]) -> Op
                         })
                         .max()
                         .expect("At least one robot.");
-                frontier.push((Reverse(priority), new_coords.clone()));
+                queue.push((Reverse(priority), new_coords.clone()));
             }
         }
     }
